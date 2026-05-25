@@ -1,0 +1,3109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>内娱偶像Idol模拟器</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --rally-color: #ff6b9d;
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --text2: #888;
+    --border: #e8e8e8;
+    --red: #e2231a;
+    --orange: #ff6600;
+    --blue: #1d8cf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ===== SETUP SCREEN ===== */
+  #setup-screen {
+    min-height: 100vh;
+    background: linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #setup-screen::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 40%, rgba(255,107,157,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(29,140,248,0.1) 0%, transparent 50%);
+    animation: bgPulse 8s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  @keyframes bgPulse {
+    from { transform: scale(1) rotate(0deg); }
+    to { transform: scale(1.1) rotate(5deg); }
+  }
+
+  .setup-stars {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 3s infinite;
+    opacity: 0;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+
+  .setup-logo {
+    text-align: center;
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .setup-logo .title-cn {
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    letter-spacing: 4px;
+    text-shadow: 0 0 30px rgba(255,107,157,0.8);
+  }
+
+  .setup-logo .title-en {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 8px;
+    margin-top: 5px;
+  }
+
+  .setup-logo .subtitle {
+    margin-top: 8px;
+    font-size: 13px;
+    color: rgba(255,107,157,0.8);
+  }
+
+  .setup-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 24px;
+    width: 100%;
+    max-width: 380px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .setup-section {
+    margin-bottom: 22px;
+  }
+
+  .setup-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .setup-input {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: white;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .setup-input:focus {
+    border-color: var(--rally-color);
+    box-shadow: 0 0 0 3px rgba(255,107,157,0.15);
+  }
+
+  .setup-input::placeholder { color: rgba(255,255,255,0.25); }
+
+  /* Avatar upload */
+  .avatar-upload {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .avatar-preview {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff6b9d, #c44dff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+
+  .avatar-preview:active { transform: scale(0.95); }
+  .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  .avatar-preview .cam-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.5);
+    font-size: 10px;
+    color: white;
+    text-align: center;
+    padding: 3px;
+  }
+
+  .avatar-hint {
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* Gender selector */
+  .gender-select {
+    display: flex;
+    gap: 10px;
+  }
+
+  .gender-btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .gender-btn.active {
+    background: rgba(255,107,157,0.2);
+    border-color: #ff6b9d;
+    color: #ff6b9d;
+    font-weight: 600;
+  }
+
+  /* Color picker */
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+  }
+
+  .color-dot {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .color-dot.selected {
+    border-color: white;
+    transform: scale(1.15);
+  }
+
+  .color-dot.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 11px;
+    font-weight: 900;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  .setup-submit {
+    width: 100%;
+    padding: 16px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, #ff6b9d, #c44dff);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    letter-spacing: 2px;
+    box-shadow: 0 8px 30px rgba(255,107,157,0.4);
+    transition: all 0.3s;
+    position: relative;
+    z-index: 1;
+    margin-top: 8px;
+  }
+
+  .setup-submit:active { transform: scale(0.97); }
+
+  /* ===== MAIN APP ===== */
+  #main-app { display: none; min-height: 100vh; background: #f0f2f5; }
+
+  /* Top Status Bar */
+  .status-bar {
+    background: var(--rally-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .status-bar .app-name {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .status-bar .status-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .fan-count-badge {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .status-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.6);
+    object-fit: cover;
+    background: rgba(255,255,255,0.2);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* Page Content */
+  .page { display: none; padding-bottom: 70px; }
+  .page.active { display: block; }
+
+  /* ===== HOME PAGE ===== */
+  .home-banner {
+    background: linear-gradient(135deg, var(--rally-color), #c44dff);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+  }
+
+  .home-banner .idol-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.7);
+    overflow: hidden;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .home-banner .idol-info { flex: 1; }
+  .home-banner .idol-name { font-size: 16px; font-weight: 700; }
+  .home-banner .idol-fans { font-size: 12px; opacity: 0.85; margin-top: 3px; }
+
+  .home-tabs {
+    display: flex;
+    background: white;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 52px;
+    z-index: 90;
+  }
+
+  .home-tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 14px;
+    color: #888;
+    cursor: pointer;
+    position: relative;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .home-tab.active {
+    color: var(--rally-color);
+    font-weight: 700;
+  }
+
+  .home-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 20%; right: 20%;
+    height: 2px;
+    background: var(--rally-color);
+    border-radius: 2px;
+  }
+
+  /* Post card */
+  .post-card {
+    background: white;
+    margin-bottom: 8px;
+    padding: 14px;
+  }
+
+  .post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .user-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff6b9d, #ff9a56);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .post-user { flex: 1; }
+  .post-username { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  .post-time { font-size: 12px; color: #aaa; margin-top: 2px; }
+
+  .post-follow-btn {
+    padding: 5px 14px;
+    border: 1px solid var(--rally-color);
+    border-radius: 20px;
+    color: var(--rally-color);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    background: none;
+    transition: all 0.2s;
+  }
+
+  .post-follow-btn.followed {
+    background: #f5f5f5;
+    border-color: #ccc;
+    color: #999;
+  }
+
+  .post-content { font-size: 15px; line-height: 1.7; color: #1a1a1a; margin-bottom: 10px; }
+
+  .post-image {
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background: #f0f0f0;
+    overflow: hidden;
+  }
+
+  .post-image img { width: 100%; display: block; }
+
+  .post-topic {
+    color: #1d8cf8;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .post-actions {
+    display: flex;
+    gap: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #f5f5f5;
+  }
+
+  .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #999;
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 0.2s;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  .action-btn:active { transform: scale(0.9); }
+  .action-btn.liked { color: #e2231a; }
+  .action-btn.liked .action-icon { animation: heartBeat 0.3s ease; }
+
+  @keyframes heartBeat {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  .action-icon { font-size: 16px; }
+
+  /* Comment input area */
+  .comment-input-area {
+    display: flex;
+    gap: 10px;
+    padding: 10px 14px;
+    background: white;
+    border-top: 1px solid #f0f0f0;
+    margin-bottom: 8px;
+  }
+
+  .comment-box {
+    flex: 1;
+    border: 1px solid #eee;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    background: #f8f8f8;
+    color: #333;
+    resize: none;
+  }
+
+  .comment-send-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: var(--rally-color);
+    color: white;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Comments section */
+  .comments-section { padding: 0 14px 10px; background: white; margin-bottom: 8px; }
+
+  .comment-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #f5f5f5;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .comment-item:last-child { border-bottom: none; }
+
+  .comment-user { font-weight: 600; color: var(--rally-color); margin-right: 6px; }
+  .comment-text { color: #333; }
+  .comment-time { color: #ccc; font-size: 11px; margin-left: 8px; }
+
+  /* ===== HOT SEARCH ===== */
+  .hot-header {
+    background: white;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+    position: sticky;
+    top: 52px;
+    z-index: 90;
+  }
+
+  .hot-header-title { font-size: 16px; font-weight: 700; }
+  .hot-refresh-time { font-size: 12px; color: #aaa; }
+
+  .hot-item {
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f5f5f5;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .hot-item:active { background: #f9f9f9; }
+
+  .hot-rank {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: #aaa;
+  }
+
+  .hot-rank.r1 { background: #e2231a; color: white; }
+  .hot-rank.r2 { background: #ff6600; color: white; }
+  .hot-rank.r3 { background: #f5a623; color: white; }
+
+  .hot-info { flex: 1; }
+  .hot-title { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+  .hot-heat { font-size: 12px; color: #aaa; margin-top: 3px; }
+
+  .hot-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .hot-badge.hot { background: #fff0f0; color: #e2231a; }
+  .hot-badge.new { background: #fff8e6; color: #f5a623; }
+  .hot-badge.boom { background: #f0f8ff; color: #1d8cf8; }
+  .hot-badge.viral { background: #f5f0ff; color: #9b59b6; }
+
+  /* Hot Detail Page */
+  #hot-detail {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #f0f2f5;
+    z-index: 200;
+    max-width: 480px;
+    margin: 0 auto;
+    overflow-y: auto;
+  }
+
+  .detail-topbar {
+    background: white;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .back-btn {
+    font-size: 20px;
+    cursor: pointer;
+    color: #333;
+    background: none;
+    border: none;
+    padding: 4px;
+    line-height: 1;
+  }
+
+  .detail-title { font-size: 16px; font-weight: 700; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  /* ===== MESSAGES ===== */
+  .msg-tabs {
+    display: flex;
+    background: white;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 52px;
+    z-index: 90;
+  }
+
+  .msg-tab {
+    flex: 1;
+    padding: 13px;
+    text-align: center;
+    font-size: 14px;
+    color: #888;
+    cursor: pointer;
+    font-weight: 500;
+    position: relative;
+    transition: color 0.2s;
+  }
+
+  .msg-tab.active { color: var(--rally-color); font-weight: 700; }
+  .msg-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 25%; right: 25%;
+    height: 2px;
+    background: var(--rally-color);
+    border-radius: 2px;
+  }
+
+  /* Chat room */
+  #fan-group, #private-msgs { display: none; flex-direction: column; height: calc(100vh - 130px); }
+  #fan-group.active, #private-msgs.active { display: flex; }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .chat-msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    animation: msgIn 0.3s ease;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chat-msg.idol-msg { flex-direction: row-reverse; }
+
+  .chat-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #ff9a56, #ff6b9d);
+    overflow: hidden;
+  }
+
+  .chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .chat-bubble-wrap { max-width: 75%; }
+
+  .chat-name-badge {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .fan-type-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .tag-toxic { background: #fff0f0; color: #e55; }
+  .tag-sweet { background: #fff8e6; color: #e6a817; }
+  .tag-cp { background: #f0f0ff; color: #7b68ee; }
+  .tag-career { background: #e8f5e9; color: #4caf50; }
+  .tag-dream { background: #fce4ec; color: #e91e63; }
+  .tag-mama { background: #e3f2fd; color: #1976d2; }
+  .tag-bully { background: #f3e5f5; color: #8e24aa; }
+  .tag-antifan { background: #212121; color: #ff5252; }
+
+  .chat-bubble {
+    background: white;
+    border-radius: 0 12px 12px 12px;
+    padding: 9px 13px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1a1a1a;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    word-break: break-word;
+  }
+
+  .idol-msg .chat-bubble {
+    background: var(--rally-color);
+    color: white;
+    border-radius: 12px 0 12px 12px;
+  }
+
+  .idol-msg .chat-name-badge { justify-content: flex-end; }
+
+  .chat-image-bubble {
+    max-width: 180px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .chat-image-bubble img { width: 100%; display: block; }
+
+  .chat-time { font-size: 11px; color: #ccc; margin-top: 3px; }
+  .idol-msg .chat-time { text-align: right; }
+
+  .chat-input-bar {
+    background: white;
+    border-top: 1px solid #eee;
+    padding: 8px 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .chat-input {
+    flex: 1;
+    border: 1px solid #eee;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    background: #f8f8f8;
+    max-height: 80px;
+    resize: none;
+  }
+
+  .chat-send { 
+    background: var(--rally-color); 
+    border: none; 
+    border-radius: 50%; 
+    width: 38px; height: 38px; 
+    display: flex; align-items: center; justify-content: center; 
+    cursor: pointer; 
+    font-size: 16px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .chat-send:active { transform: scale(0.9); }
+
+  .chat-image-btn {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  /* Private msgs list */
+  .dm-list { padding: 0; }
+
+  .dm-item {
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f5f5f5;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .dm-item:active { background: #fafafa; }
+
+  .dm-avatar {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff9a56, #ff6b9d);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .dm-badge {
+    position: absolute;
+    top: -2px; right: -2px;
+    background: #e2231a;
+    color: white;
+    font-size: 11px;
+    min-width: 18px; height: 18px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+
+  .dm-info { flex: 1; overflow: hidden; }
+  .dm-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .dm-preview { font-size: 13px; color: #999; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .dm-time { font-size: 12px; color: #ccc; white-space: nowrap; }
+
+  /* DM chat */
+  #dm-chat {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #f0f2f5;
+    z-index: 200;
+    max-width: 480px;
+    margin: 0 auto;
+    flex-direction: column;
+  }
+
+  #dm-chat.active { display: flex; }
+
+  .dm-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ===== MOMENT/POSTS PAGE ===== */
+  .moment-compose {
+    background: white;
+    padding: 16px;
+    margin-bottom: 8px;
+  }
+
+  .compose-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .compose-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--rally-color), #c44dff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    overflow: hidden;
+  }
+
+  .compose-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .compose-textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    font-family: inherit;
+    color: #aaa;
+    background: none;
+    resize: none;
+    height: 60px;
+  }
+
+  .compose-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 10px;
+    border-top: 1px solid #f5f5f5;
+  }
+
+  .compose-action {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #888;
+    font-size: 13px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  .compose-publish {
+    margin-left: auto;
+    background: var(--rally-color);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Moment post */
+  .moment-post {
+    background: white;
+    margin-bottom: 8px;
+    padding: 14px 16px;
+  }
+
+  .moment-post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .moment-stats {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-top: 1px solid #f5f5f5;
+    border-bottom: 1px solid #f5f5f5;
+    margin: 10px 0;
+  }
+
+  .moment-stat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #888;
+    font-size: 13px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+    transition: color 0.2s;
+  }
+
+  .moment-stat.liked { color: #e2231a; }
+
+  .moment-comments { margin-top: 8px; }
+
+  .mc-item {
+    padding: 6px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    border-bottom: 1px solid #f9f9f9;
+    animation: commentSlide 0.3s ease;
+  }
+
+  @keyframes commentSlide {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .mc-reply {
+    margin-left: 16px;
+    padding: 4px 0;
+    color: #666;
+    font-size: 12px;
+  }
+
+  .mc-reply-target { color: #1d8cf8; }
+
+  .reply-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid #f5f5f5;
+  }
+
+  .reply-input {
+    flex: 1;
+    border: 1px solid #eee;
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    background: #f8f8f8;
+  }
+
+  .reply-send {
+    background: var(--rally-color);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+  }
+
+  /* Image preview in compose */
+  .compose-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .compose-img-thumb {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+    position: relative;
+  }
+
+  .compose-img-wrap {
+    position: relative;
+    width: 80px;
+    height: 80px;
+  }
+
+  .compose-img-del {
+    position: absolute;
+    top: -5px; right: -5px;
+    background: #e2231a;
+    color: white;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    border-top: 1px solid #eee;
+    display: flex;
+    z-index: 100;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 4px;
+    cursor: pointer;
+    transition: color 0.2s;
+    color: #aaa;
+    position: relative;
+  }
+
+  .nav-item.active { color: var(--rally-color); }
+  .nav-icon { font-size: 22px; }
+  .nav-label { font-size: 11px; margin-top: 2px; font-weight: 500; }
+
+  .nav-badge {
+    position: absolute;
+    top: 4px; right: 15%;
+    background: #e2231a;
+    color: white;
+    min-width: 16px; height: 16px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 3px;
+  }
+
+  /* Settings modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 300;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-sheet {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    animation: slideUp 0.3s ease;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-close { font-size: 20px; cursor: pointer; color: #999; background: none; border: none; }
+
+  .settings-item {
+    display: flex;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid #f5f5f5;
+    cursor: pointer;
+  }
+
+  .settings-item:last-child { border-bottom: none; }
+  .settings-label { font-size: 15px; flex: 1; }
+  .settings-value { font-size: 14px; color: #aaa; }
+  .settings-arrow { color: #ccc; margin-left: 8px; }
+
+  /* Notification toast */
+  .toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    z-index: 1000;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Emoji reactions */
+  .reaction-bar {
+    display: flex;
+    gap: 8px;
+    padding: 6px 0;
+    flex-wrap: wrap;
+  }
+
+  .reaction {
+    background: #f5f5f5;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+
+  .reaction.reacted {
+    background: #fff0f5;
+    border-color: var(--rally-color);
+  }
+
+  /* Loading indicator */
+  .loading-dots {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .loading-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--rally-color);
+    animation: dotBounce 1.4s infinite ease-in-out;
+  }
+
+  .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+  }
+
+  /* Scroll to top btn */
+  .scroll-top {
+    position: fixed;
+    bottom: 80px;
+    right: 16px;
+    width: 38px; height: 38px;
+    background: var(--rally-color);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    z-index: 50;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .scroll-top.visible { opacity: 1; }
+
+  /* Hidden file input */
+  input[type="file"] { display: none; }
+
+  /* Group notification */
+  .group-notice {
+    text-align: center;
+    font-size: 12px;
+    color: #aaa;
+    padding: 6px 0;
+  }
+
+  /* Hot search refresh animation */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hot-animate { animation: fadeInDown 0.4s ease; }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #aaa;
+  }
+
+  /* Profile edit */
+  .profile-section {
+    background: white;
+    padding: 20px 16px;
+    margin-bottom: 8px;
+  }
+
+  .edit-field-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f5f5f5;
+    gap: 12px;
+  }
+
+  .edit-field-label { font-size: 14px; color: #666; width: 70px; flex-shrink: 0; }
+
+  .edit-field-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    font-family: inherit;
+    color: #333;
+    background: none;
+  }
+
+  /* Moment image grid */
+  .moment-images {
+    display: grid;
+    gap: 4px;
+    margin: 10px 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .moment-images.grid-1 { grid-template-columns: 1fr; }
+  .moment-images.grid-2, .moment-images.grid-4 { grid-template-columns: 1fr 1fr; }
+  .moment-images.grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .moment-images img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+</style>
+</head>
+<body>
+
+<!-- ===== SETUP SCREEN ===== -->
+<div id="setup-screen">
+  <div class="setup-stars" id="setup-stars"></div>
+
+  <div class="setup-logo">
+    <div class="title-cn">内娱偶像模拟器</div>
+    <div class="title-en">IDOL SIMULATOR</div>
+    <div class="subtitle">✨ 成为你自己的明星 ✨</div>
+  </div>
+
+  <div class="setup-card">
+    <!-- Avatar -->
+    <div class="setup-section">
+      <div class="setup-label">🌟 爱豆头像</div>
+      <div class="avatar-upload">
+        <div class="avatar-preview" id="avatar-preview" onclick="document.getElementById('avatar-file').click()">
+          <span id="avatar-emoji">⭐</span>
+          <div class="cam-overlay">更换</div>
+        </div>
+        <div class="avatar-hint">
+          点击上传你的头像<br>
+          <small>支持JPG/PNG格式</small>
+        </div>
+      </div>
+      <input type="file" id="avatar-file" accept="image/*" onchange="handleAvatarUpload(this)">
+    </div>
+
+    <!-- Idol Name -->
+    <div class="setup-section">
+      <div class="setup-label">💫 爱豆名字</div>
+      <input class="setup-input" id="idol-name" placeholder="输入你的艺名" maxlength="12">
+    </div>
+
+    <!-- Fan Name -->
+    <div class="setup-section">
+      <div class="setup-label">💗 粉丝名</div>
+      <input class="setup-input" id="fan-name" placeholder="给你的粉丝起个名字" maxlength="10">
+    </div>
+
+    <!-- Gender -->
+    <div class="setup-section">
+      <div class="setup-label">🎭 爱豆性别</div>
+      <div class="gender-select">
+        <button class="gender-btn active" data-gender="male" onclick="selectGender('male')">👦 男</button>
+        <button class="gender-btn" data-gender="female" onclick="selectGender('female')">👧 女</button>
+        <button class="gender-btn" data-gender="nonbinary" onclick="selectGender('nonbinary')">🌈 非二元</button>
+      </div>
+    </div>
+
+    <!-- Rally Color -->
+    <div class="setup-section">
+      <div class="setup-label">🎨 应援色</div>
+      <div class="color-grid" id="color-grid"></div>
+    </div>
+
+    <button class="setup-submit" onclick="startApp()">开始我的偶像生涯 ✨</button>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="main-app">
+
+  <!-- Status Bar -->
+  <div class="status-bar" id="status-bar">
+    <div class="app-name">微热搜</div>
+    <div class="status-right">
+      <div class="fan-count-badge">粉丝 <span id="header-fan-count">0</span></div>
+      <div class="status-avatar" id="header-avatar" onclick="openSettings()">⭐</div>
+    </div>
+  </div>
+
+  <!-- ===== HOME PAGE ===== -->
+  <div class="page active" id="page-home">
+    <div class="home-banner" id="home-banner">
+      <div class="home-banner .idol-avatar">
+        <div class="idol-avatar" id="banner-avatar">⭐</div>
+      </div>
+      <div class="idol-info">
+        <div class="idol-name" id="banner-name">我的艺名</div>
+        <div class="idol-fans">粉丝 <span id="banner-fan-count">0</span> · 动态 <span id="banner-post-count">0</span></div>
+      </div>
+    </div>
+
+    <div class="home-tabs">
+      <div class="home-tab active" onclick="switchHomeTab('recommend', this)">推荐</div>
+      <div class="home-tab" onclick="switchHomeTab('follow', this)">关注</div>
+      <div class="home-tab" onclick="switchHomeTab('hot', this)">热门</div>
+    </div>
+
+    <div id="home-feed"></div>
+  </div>
+
+  <!-- ===== HOT SEARCH PAGE ===== -->
+  <div class="page" id="page-hot">
+    <div class="hot-header">
+      <div class="hot-header-title">🔥 文娱热搜榜</div>
+      <div class="hot-refresh-time" id="hot-refresh-time">刚刚更新</div>
+    </div>
+    <div id="hot-list"></div>
+  </div>
+
+  <!-- ===== MESSAGES PAGE ===== -->
+  <div class="page" id="page-msg">
+    <div class="msg-tabs">
+      <div class="msg-tab active" onclick="switchMsgTab('group', this)">👥 粉丝群</div>
+      <div class="msg-tab" onclick="switchMsgTab('dm', this)">💌 私信</div>
+    </div>
+
+    <!-- Fan Group -->
+    <div id="fan-group" class="active">
+      <div class="chat-messages" id="group-messages"></div>
+      <div class="chat-input-bar">
+        <button class="chat-image-btn" onclick="document.getElementById('group-image-file').click()">📷</button>
+        <input type="file" id="group-image-file" accept="image/*" onchange="sendGroupImage(this)">
+        <textarea class="chat-input" id="group-input" placeholder="在粉丝群发消息..." rows="1" onkeydown="handleGroupEnter(event)"></textarea>
+        <button class="chat-send" onclick="sendGroupMessage()">➤</button>
+      </div>
+    </div>
+
+    <!-- DM List -->
+    <div id="private-msgs">
+      <div class="dm-list" id="dm-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== MOMENTS PAGE ===== -->
+  <div class="page" id="page-moment">
+    <!-- Compose -->
+    <div class="moment-compose">
+      <div class="compose-header">
+        <div class="compose-avatar" id="compose-avatar">⭐</div>
+        <textarea class="compose-textarea" id="compose-text" placeholder="分享你今天的动态~"></textarea>
+      </div>
+      <div id="compose-images" class="compose-images"></div>
+      <div class="compose-actions">
+        <button class="compose-action" onclick="document.getElementById('moment-image-file').click()">📷 图片</button>
+        <input type="file" id="moment-image-file" accept="image/*" multiple onchange="handleMomentImages(this)">
+        <button class="compose-action" onclick="insertEmoji()">😊 表情</button>
+        <button class="compose-publish" onclick="publishMoment()">发布</button>
+      </div>
+    </div>
+
+    <div id="moments-feed"></div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchPage('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">首页</div>
+    </div>
+    <div class="nav-item" id="nav-hot" onclick="switchPage('hot')">
+      <div class="nav-icon">🔥</div>
+      <div class="nav-label">热搜</div>
+    </div>
+    <div class="nav-item" id="nav-msg" onclick="switchPage('msg')">
+      <div class="nav-icon">💬</div>
+      <div class="nav-label">消息</div>
+      <div class="nav-badge" id="msg-badge" style="display:none">0</div>
+    </div>
+    <div class="nav-item" id="nav-moment" onclick="switchPage('moment')">
+      <div class="nav-icon">✨</div>
+      <div class="nav-label">动态</div>
+    </div>
+  </div>
+</div>
+
+<!-- Hot Detail -->
+<div id="hot-detail">
+  <div class="detail-topbar">
+    <button class="back-btn" onclick="closeHotDetail()">←</button>
+    <div class="detail-title" id="hot-detail-title"></div>
+  </div>
+  <div id="hot-detail-content"></div>
+</div>
+
+<!-- DM Chat -->
+<div id="dm-chat">
+  <div class="detail-topbar">
+    <button class="back-btn" onclick="closeDMChat()">←</button>
+    <div class="detail-title" id="dm-chat-title"></div>
+  </div>
+  <div class="dm-chat-messages" id="dm-messages"></div>
+  <div class="chat-input-bar">
+    <textarea class="chat-input" id="dm-input" placeholder="回复消息..." rows="1" onkeydown="handleDMEnter(event)"></textarea>
+    <button class="chat-send" onclick="sendDMMessage()">➤</button>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      个人设置
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+
+    <div class="profile-section" style="padding:0; margin:0">
+      <div class="edit-field-row">
+        <div class="edit-field-label">头像</div>
+        <div class="avatar-preview" id="settings-avatar-preview" style="width:50px;height:50px;flex-shrink:0" onclick="document.getElementById('settings-avatar-file').click()">
+          <span id="settings-avatar-emoji">⭐</span>
+          <div class="cam-overlay">更换</div>
+        </div>
+        <input type="file" id="settings-avatar-file" accept="image/*" onchange="handleSettingsAvatar(this)">
+      </div>
+      <div class="edit-field-row">
+        <div class="edit-field-label">艺名</div>
+        <input class="edit-field-input" id="settings-name" placeholder="修改艺名">
+      </div>
+      <div class="edit-field-row">
+        <div class="edit-field-label">粉丝名</div>
+        <input class="edit-field-input" id="settings-fanname" placeholder="修改粉丝名">
+      </div>
+      <div class="edit-field-row">
+        <div class="edit-field-label">应援色</div>
+        <div class="color-grid" id="settings-color-grid" style="flex:1"></div>
+      </div>
+    </div>
+
+    <button class="setup-submit" style="margin-top:16px" onclick="saveSettings()">保存更改</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  DATA & STATE
+// ============================================================
+const RALLY_COLORS = [
+  { name: '玫瑰红', hex: '#e2231a' },
+  { name: '珊瑚橙', hex: '#ff6b35' },
+  { name: '琥珀黄', hex: '#f5c518' },
+  { name: '翡翠绿', hex: '#27ae60' },
+  { name: '天空蓝', hex: '#1d8cf8' },
+  { name: '紫藤紫', hex: '#9b59b6' },
+  { name: '樱花粉', hex: '#ff6b9d' },
+  { name: '冰雪白', hex: '#b0c4de' },
+];
+
+let state = {
+  idolName: '',
+  fanName: '',
+  gender: 'male',
+  rallyColor: '#ff6b9d',
+  avatarSrc: null,
+  fanCount: 1280,
+  postCount: 0,
+  hotRefreshTimer: null,
+  msgBadgeCount: 0,
+  currentPage: 'home',
+  currentDMFan: null,
+  dmChats: {},
+  groupMessages: [],
+  moments: [],
+  homePosts: [],
+  hotItems: [],
+  onlineSince: Date.now(),
+};
+
+// ===== FAN DATA =====
+const FAN_TYPES = ['毒唯','甜唯','cpf','事业粉','梦女','妈妈粉','辱追','黑粉'];
+const TAG_CLASSES = {
+  '毒唯':'tag-toxic','甜唯':'tag-sweet','cpf':'tag-cp',
+  '事业粉':'tag-career','梦女':'tag-dream','妈妈粉':'tag-mama',
+  '辱追':'tag-bully','黑粉':'tag-antifan'
+};
+
+const CP_NAMES = ['肖哲涵','王一搏','陈飞宇','黄明昊','时宜','周棋洛','赵木子','刘昊然','白鹿','杨迷','虞书欣','张婧仪','刘诗涛'];
+const FAN_NICKNAMES = [
+  '小透明哈','宝贝迷妹','你的小太阳','追星路上的我','萤火虫姐姐','永远的自来水',
+  '一直在这里','爱你不后悔','橘子味的风','奶茶加满糖','星星的眼睛','小小追光者',
+  '梦里见过你','阳光下的微笑','一颗苹果树','彩虹后的你','温柔的细雨','夏天的尾巴',
+  '流星的愿望','月亮的镜子','浅浅的欢喜','深深的依赖','跌入星河里','抱抱你好吗',
+  '无限星光中','落落大方啊','云朵棉花糖','柠檬水一杯','晚风的声音','樱花树下等',
+  '粉丝不退场','永远的一号','真爱粉到老','数据组战士','超话主理人','后援会队长',
+  '打call的人','氪金无上限','应援永不停','贴贴小傻瓜','自来水滔滔','路人转粉啦',
+];
+
+function genFanNick() {
+  return FAN_NICKNAMES[Math.floor(Math.random() * FAN_NICKNAMES.length)];
+}
+
+function genFanType() {
+  const weights = [2,3,2,2,2,2,1,1]; // relative probability
+  const pool = [];
+  FAN_TYPES.forEach((t,i) => { for(let j=0;j<weights[i];j++) pool.push(t); });
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function genMessage(type, idolName, fanName, gender) {
+  const cp = CP_NAMES[Math.floor(Math.random()*CP_NAMES.length)];
+  const he = gender==='female' ? '她' : gender==='male' ? '他' : '他';
+  const son = gender==='female' ? '女儿' : '儿子';
+  const child = gender==='female' ? '宝贝女儿' : '宝贝儿子';
+  const lover = gender==='female' ? '女神老婆' : '男神老公';
+  const bf_gf = gender==='female' ? '老婆' : '老公';
+
+  const msgs = {
+    '毒唯': [
+      `内娱就只有${idolName}一个人是有实力的，其他的全是废物！`,
+      `说真的，${idolName}的眼睛往那一站，全内娱都该低头！其他人配吗？`,
+      `不好意思，我只认${idolName}，其他爱豆在我这里不存在的哈。`,
+      `看看${idolName}再看看隔壁那群，差距也太明显了吧，烂到家了`,
+      `${idolName}随便一个动作都比别人精心准备强，这就是天赋！`,
+      `说他们不如${idolName}你们还不信，现在看到了吧？差距是真实存在的`,
+      `全内娱我只服${idolName}，其他人真的没法看，别来沾边好吗`,
+      `${idolName}站那里就已经赢了，不需要解释，懂的都懂`,
+    ],
+    '甜唯': [
+      `${idolName}太可爱了吧！！！！每天都好开心！`,
+      `${idolName}你是我的太阳☀️ 整个宇宙最亮的那颗星！`,
+      `看到${idolName}的动态了！！！！今天也是幸福的一天😭❤️`,
+      `${idolName}真的是天使下凡，内娱有${idolName}真的是内娱的福气！`,
+      `${idolName}今天也很好看！脸真的不讲道理！爱爱爱！`,
+      `每天被${idolName}暖到😭 你是认真的吗 怎么可以这么好！`,
+      `${idolName}的笑容是我最大的动力💕 加油加油加油！`,
+      `爱${idolName}爱到无法呼吸！！！！！！今天也是迷妹💗`,
+    ],
+    'cpf': [
+      `${idolName}和${cp}绝对是天生一对！！！！爸爸妈妈我们爱你们！`,
+      `${cp}今天又提到${idolName}了😭😭😭 互相惦记！！！！`,
+      `${idolName}x${cp}磕死我了！！！！他们真的，太般配了吧！！`,
+      `求${idolName}和${cp}官宣💍 我的cp真实了吗！！！`,
+      `${idolName}和${cp}就是命中注定！！爸妈我好爱你们啊啊啊`,
+      `${cp}说${idolName}的话的截图存好了！！！我的嗑粮！！！！`,
+      `${idolName}x${cp}这个cp我不允许任何人嗑，除了我！嗑死在这个cp上`,
+      `爸爸妈妈你们是最好的！${idolName}和${cp}永远的神！`,
+    ],
+    '事业粉': [
+      `${idolName}加油！希望你专注事业，期待你的新作品！`,
+      `${idolName}的数据冲冲冲！全体粉丝行动起来做数据！`,
+      `${fanName}们今天打榜了吗？为${idolName}冲到前三！大家一起！`,
+      `${idolName}的业务能力真的很强，希望资源能配上实力！`,
+      `来来来！${idolName}的新单曲流媒体数据还差一点，大家帮忙推！`,
+      `${idolName}的口碑一直很好，我们要让更多人看见${idolName}的实力！`,
+      `今天的超话签到了吗？${idolName}的超话排名要保住！加油！`,
+      `${idolName}的事业越来越好了！不愧是我们用数据堆出来的成绩！`,
+    ],
+    '梦女': [
+      `${idolName}今天也想和你牵手走在夕阳下😭 你是我的梦里人`,
+      `梦到${idolName}了😭 他${gender==='female'?'说':'说'}喜欢我 我哭醒了`,
+      `如果我是${idolName}身边的人该多好，每天都能见到${he}`,
+      `${idolName}${bf_gf}我 把我抱住了吗 我脑补能力拉满了`,
+      `今天路过了${idolName}去过的那条街😭 感觉和${he}离得好近`,
+      `${idolName}在我想象里是最好的${bf_gf} 我的梦里${he}专属于我`,
+      `爱${idolName}爱到想和${he}谈恋爱 我的${lover}啊😭`,
+      `如果${idolName}能看到我 ${he}会不会也喜欢我呢`,
+    ],
+    '妈妈粉': [
+      `${idolName}今天吃饭了吗？妈妈担心你！要好好休息啊！`,
+      `看到${idolName}瘦了好心疼 我的${child}要多吃饭！`,
+      `${idolName}就是我的${son}，妈妈永远支持你！加油宝贝！`,
+      `在外面要照顾好自己，${idolName}你是妈妈的骄傲！`,
+      `${idolName}受委屈了没有？妈妈的${child}不许哭！`,
+      `看到${idolName}很累的样子心疼死了，我的宝宝要好好睡觉！`,
+      `妈妈看着${idolName}长大了，越来越优秀了，妈妈好欣慰😭`,
+      `${idolName}保重身体！就算再忙也要吃饭！妈妈命令你！`,
+    ],
+    '辱追': [
+      `${idolName}你个臭东西！！！！为什么要这么可爱！！气死我了！`,
+      `讨厌${idolName}！！！！！每天让人睡不着！！死开！！（我爱你）`,
+      `${idolName}你给我出来！！！！你太好看了我受不了了！！！滚！！`,
+      `${idolName}你这个臭人！！！！又让我为你破费了！！恨死你了！`,
+      `骂${idolName}！骂死他！（每天追星花我好多钱 死开死开）`,
+      `${idolName}滚！！！！！别那么好看了！！！！我要破产了！！！！`,
+      `气死我了气死我了 ${idolName}你干嘛发这么好看的照片！！滚啦！`,
+      `${idolName}你这个狗东西！！！！你怎么可以这么有魅力！！！恨！！！`,
+    ],
+    '黑粉': [
+      `${idolName}有什么好的？就是个炒作出来的`,
+      `${idolName}的粉丝脑子有问题，偶像本人也好不到哪去`,
+      `说${idolName}是流量明星都是高抬他了`,
+      `${idolName}的成绩全靠粉丝刷数据，实力呢？没有的`,
+      `${idolName}趁早退圈吧，占着资源不做贡献`,
+      `哈哈哈又看到${idolName}翻车了，活该`,
+    ],
+  };
+  const list = msgs[type] || msgs['甜唯'];
+  return list[Math.floor(Math.random()*list.length)];
+}
+
+// Home feed posts
+const HOME_POSTS_DATA = [
+  { user:'娱乐头条官方', emoji:'📰', content:'【突发】某顶流今日凌晨低调现身首都机场，疑似参加某档神秘综艺节目录制，粉丝守候数小时终于等到本人！', topic:'#明星机场#', likes:3421, comments:892, time:'2分钟前' },
+  { user:'内娱八卦小报', emoji:'🗞️', content:'据悉，某男团组合内部矛盾激化，队长与成员在后台爆发激烈争吵，工作人员全程目睹！目前经纪公司暂未回应', topic:'#团综翻车#', likes:12334, comments:4521, time:'15分钟前' },
+  { user:'星光追踪社', emoji:'⭐', content:'颜值天花板！某新生代女艺人路透照流出，素颜出行依然美得发光，网友：她的基因真的不讲道理', topic:'#素颜出行#', likes:56821, comments:8903, time:'32分钟前' },
+  { user:'综艺热点速报', emoji:'🎬', content:'《这！就是偶像》导演组独家透露：本季将引入全新赛制——观众可以直接影响导师决定！这一改变让所有选手瑟瑟发抖', topic:'#偶像养成#', likes:8921, comments:2341, time:'1小时前' },
+  { user:'时尚娱乐周刊', emoji:'💄', content:'某顶级奢品牌全球代言人正式官宣！业内人士透露竞争异常激烈，最终花落此人实属意料之中，祝贺！', topic:'#品牌代言官宣#', likes:23441, comments:5621, time:'2小时前' },
+  { user:'音乐排行榜', emoji:'🎵', content:'本周数字音乐榜单出炉！某新人一鸣惊人，首周成绩直接碾压前辈，引发业内强烈关注！到底是谁？', topic:'#音乐榜单#', likes:7823, comments:1234, time:'3小时前' },
+  { user:'影视资讯中心', emoji:'🎭', content:'剧集《星河遥遥》正式官宣主演阵容，两大顶流同框出现，网友：这个配置给我去世', topic:'#新剧官宣#', likes:41234, comments:11230, time:'5小时前' },
+  { user:'娱乐独家首发', emoji:'🌟', content:'某当红艺人疑似与圈外富商交往，二人被拍到同进同出高档餐厅，贴身助理全程相随遮挡镜头', topic:'#恋情疑云#', likes:89234, comments:34521, time:'6小时前' },
+];
+
+const HOT_SEARCH_POOL = [
+  ['肖哲涵被拍恋爱', '爆', 8821334, '热'],
+  ['#王一搏新歌首日破亿#', '', 7234891, '热'],
+  ['陈飞宇综艺言论翻车', '新', 6891234, '新'],
+  ['某团体解散传言', '爆', 9234567, '热'],
+  ['时宜整容疑云', '', 5234891, ''],
+  ['周棋洛机场路透', '新', 4123456, '新'],
+  ['赵木子情感纠纷', '爆', 8123456, '热'],
+  ['刘昊然表白粉丝', '新', 3456789, '新'],
+  ['白鹿体重争议', '', 2345678, ''],
+  ['杨迷合约到期传闻', '', 3123456, ''],
+  ['虞书欣与某导演不和', '热', 4567890, '热'],
+  ['张婧仪代言被撤', '新', 5678901, '新'],
+  ['男团成员私下矛盾曝光', '爆', 7890123, '热'],
+  ['顶流深夜发文意味深长', '新', 6789012, '新'],
+  ['某女团成员脱粉回踩', '爆', 9012345, '热'],
+  ['知名经纪人爆料内幕', '', 2890123, ''],
+  ['内娱潜规则大曝光', '爆', 8901234, '热'],
+  ['选秀节目数据造假', '新', 7012345, '新'],
+  ['某公司强制艺人陪酒', '爆', 9123456, '热'],
+  ['流量明星演技被diss', '', 4012345, ''],
+  ['艺人学历造假疑云', '新', 5012345, '新'],
+  ['某顶流偷税漏税传闻', '爆', 8234567, '热'],
+  ['男星性格黑料大曝光', '爆', 7345678, '热'],
+  ['女艺人私下形象翻车', '新', 6456789, '新'],
+  ['双十一明星带货翻车', '', 3567890, ''],
+  ['某综艺剪辑引发众怒', '新', 4678901, '新'],
+  ['经纪公司强捆绑CP争议', '爆', 5789012, '热'],
+  ['艺人粉丝与路人互怼', '', 2678901, ''],
+  ['内娱塌房事件盘点', '爆', 9234561, '热'],
+  ['新人艺人逆袭爆红', '新', 3890123, '新'],
+];
+
+const HOT_DETAIL_POSTS = {
+  default: [
+    { user:'吃瓜群众代表', emoji:'🍉', content:'说真的 这件事我不站任何人 但是如果你们仔细看时间线 就知道是谁在说谎了 好了我说完了', likes:12341, replies:823 },
+    { user:'内娱深喉匿名', emoji:'👀', content:'我有内部消息 但是我不便说 只能说 这件事不简单 背后有人在推 希望吃瓜群众擦亮眼睛', likes:34521, replies:2341 },
+    { user:'理智粉丝代表', emoji:'💡', content:'先别急着站队 等官方回应好吗？现在所有的信息都是碎片化的 断章取义对谁都不公平', likes:8921, replies:456 },
+    { user:'黑粉联合会', emoji:'😈', content:'早就说过了吧？这种人迟早出事 你们粉丝还嘴硬 现在看到了吧 该', likes:2341, replies:4521 },
+    { user:'死忠粉不退场', emoji:'💗', content:'我的爱豆永远是最好的 外面那些人不了解情况就别说话 站你爱豆行吗 别来碰瓷！', likes:15621, replies:3456 },
+    { user:'路人甲乙丙', emoji:'🤷', content:'我就想问 这到底算什么 正常人能理解吗 感觉越来越看不懂内娱了', likes:6789, replies:890 },
+    { user:'媒体人士透露', emoji:'📡', content:'据我了解到的情况 这事在圈内已经传了很久了 只是没有爆出来而已 现在只是冰山一角', likes:23456, replies:5678 },
+    { user:'吃瓜不站队', emoji:'🙈', content:'哈哈哈哈哈这个瓜好大啊 我就默默吃 不说话', likes:9012, replies:234 },
+  ]
+};
+
+// ============================================================
+//  SETUP
+// ============================================================
+function initSetup() {
+  // Stars
+  const starsEl = document.getElementById('setup-stars');
+  for(let i=0;i<50;i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s`;
+    starsEl.appendChild(s);
+  }
+
+  // Color grid
+  const grid = document.getElementById('color-grid');
+  RALLY_COLORS.forEach((c,i) => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot' + (i===6?' selected':'');
+    dot.style.background = c.hex;
+    dot.title = c.name;
+    dot.onclick = () => {
+      document.querySelectorAll('#color-grid .color-dot').forEach(d=>d.classList.remove('selected'));
+      dot.classList.add('selected');
+      state.rallyColor = c.hex;
+    };
+    grid.appendChild(dot);
+  });
+}
+
+function selectGender(g) {
+  state.gender = g;
+  document.querySelectorAll('.gender-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.gender === g);
+  });
+}
+
+function handleAvatarUpload(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    state.avatarSrc = e.target.result;
+    const prev = document.getElementById('avatar-preview');
+    prev.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%"><div class="cam-overlay">更换</div>`;
+    prev.onclick = () => document.getElementById('avatar-file').click();
+  };
+  reader.readAsDataURL(file);
+}
+
+function startApp() {
+  const name = document.getElementById('idol-name').value.trim();
+  const fanName = document.getElementById('fan-name').value.trim();
+  if(!name) { showToast('请输入你的艺名！'); return; }
+  if(!fanName) { showToast('请输入粉丝名！'); return; }
+
+  state.idolName = name;
+  state.fanName = fanName;
+
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+
+  applyThemeColor(state.rallyColor);
+  initApp();
+}
+
+function applyThemeColor(color) {
+  document.documentElement.style.setProperty('--rally-color', color);
+}
+
+// ============================================================
+//  INIT APP
+// ============================================================
+function initApp() {
+  updateHeaderUI();
+  renderHomeFeed();
+  renderHotSearch();
+  initGroupChat();
+  initDMList();
+  renderMoments();
+
+  // Timers
+  setInterval(refreshHotSearch, 120000); // 2 min
+  setInterval(addGroupMessage, 8000 + Math.random()*7000);
+  setInterval(updateFanCount, 15000);
+  setInterval(refreshDMBadge, 20000);
+  setInterval(addHomeFeedPost, 45000);
+  setInterval(addMomentReaction, 12000);
+}
+
+function updateHeaderUI() {
+  const { idolName, avatarSrc, fanCount, rallyColor } = state;
+
+  document.getElementById('header-fan-count').textContent = formatNumber(fanCount);
+  document.getElementById('banner-name').textContent = idolName;
+  document.getElementById('banner-fan-count').textContent = formatNumber(fanCount);
+  document.getElementById('banner-post-count').textContent = state.postCount;
+
+  const avatarEls = ['header-avatar','banner-avatar','compose-avatar'];
+  avatarEls.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) {
+      if(avatarSrc) {
+        if(id === 'compose-avatar') {
+          el.innerHTML = `<img src="${avatarSrc}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+        } else if(id === 'header-avatar') {
+          el.innerHTML = `<img src="${avatarSrc}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+        } else {
+          el.innerHTML = `<img src="${avatarSrc}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+        }
+      } else {
+        el.textContent = '⭐';
+      }
+    }
+  });
+
+  // Home banner gradient
+  const banner = document.getElementById('home-banner');
+  if(banner) banner.style.background = `linear-gradient(135deg, ${rallyColor}, #c44dff)`;
+}
+
+function formatNumber(n) {
+  if(n >= 10000) return (n/10000).toFixed(1) + 'w';
+  return n.toString();
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function switchPage(page) {
+  state.currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`nav-${page}`).classList.add('active');
+
+  if(page === 'msg') {
+    state.msgBadgeCount = 0;
+    document.getElementById('msg-badge').style.display = 'none';
+  }
+}
+
+function switchHomeTab(tab, el) {
+  document.querySelectorAll('.home-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderHomeFeed(tab);
+}
+
+function switchMsgTab(tab, el) {
+  document.querySelectorAll('.msg-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('fan-group').classList.toggle('active', tab==='group');
+  document.getElementById('private-msgs').classList.toggle('active', tab==='dm');
+}
+
+// ============================================================
+//  HOME FEED
+// ============================================================
+function renderHomeFeed(tab = 'recommend') {
+  const feed = document.getElementById('home-feed');
+  if(!state.homePosts.length) {
+    state.homePosts = HOME_POSTS_DATA.map((p,i) => ({
+      ...p,
+      id: i,
+      liked: false,
+      followed: false,
+      commentList: [],
+      showComments: false,
+    }));
+  }
+  feed.innerHTML = state.homePosts.map(p => renderPostCard(p)).join('');
+}
+
+function renderPostCard(p) {
+  return `
+  <div class="post-card" id="post-${p.id}">
+    <div class="post-header">
+      <div class="user-avatar">${p.emoji}</div>
+      <div class="post-user">
+        <div class="post-username">${p.user}</div>
+        <div class="post-time">${p.time}</div>
+      </div>
+      <button class="post-follow-btn ${p.followed?'followed':''}" onclick="toggleFollow(${p.id})">
+        ${p.followed ? '已关注' : '+ 关注'}
+      </button>
+    </div>
+    <div class="post-content">${p.content}</div>
+    <div class="post-topic">${p.topic}</div>
+    <div class="post-actions">
+      <button class="action-btn ${p.liked?'liked':''}" onclick="toggleLike(${p.id})">
+        <span class="action-icon">${p.liked?'❤️':'🤍'}</span>
+        ${formatNumber(p.likes + (p.liked?1:0))}
+      </button>
+      <button class="action-btn" onclick="toggleComments(${p.id})">
+        <span class="action-icon">💬</span>
+        ${p.commentList.length + p.comments}
+      </button>
+      <button class="action-btn">
+        <span class="action-icon">🔁</span>
+        转发
+      </button>
+    </div>
+    ${p.showComments ? renderCommentArea(p) : ''}
+  </div>`;
+}
+
+function renderCommentArea(p) {
+  const comments = p.commentList.slice(-5).map(c =>
+    `<div class="comment-item">
+      <span class="comment-user">${c.user}</span>
+      <span class="comment-text">${c.text}</span>
+      <span class="comment-time">${c.time}</span>
+    </div>`
+  ).join('');
+  return `
+  <div style="border-top:1px solid #f5f5f5;padding-top:8px;margin-top:4px">
+    ${comments}
+    <div class="comment-input-area" style="padding:8px 0 0;margin:0">
+      <textarea class="comment-box" id="comment-input-${p.id}" placeholder="发表评论..." rows="1"></textarea>
+      <button class="comment-send-btn" onclick="sendComment(${p.id})">发送</button>
+    </div>
+  </div>`;
+}
+
+function toggleLike(id) {
+  const p = state.homePosts.find(x=>x.id===id);
+  if(p) { p.liked = !p.liked; refreshPostCard(id); }
+}
+
+function toggleFollow(id) {
+  const p = state.homePosts.find(x=>x.id===id);
+  if(p) { p.followed = !p.followed; refreshPostCard(id); }
+}
+
+function toggleComments(id) {
+  const p = state.homePosts.find(x=>x.id===id);
+  if(p) {
+    p.showComments = !p.showComments;
+    if(p.showComments && !p.commentList.length) {
+      // auto generate some fan comments
+      for(let i=0;i<3;i++) {
+        const type = genFanType();
+        p.commentList.push({ user: genFanNick(), text: genMessage(type, state.idolName, state.fanName, state.gender), time: `${Math.floor(Math.random()*59)+1}分钟前` });
+      }
+    }
+    refreshPostCard(id);
+  }
+}
+
+function sendComment(id) {
+  const p = state.homePosts.find(x=>x.id===id);
+  const input = document.getElementById(`comment-input-${id}`);
+  if(!input || !input.value.trim()) return;
+  p.commentList.push({ user: state.idolName + '(我)', text: input.value.trim(), time: '刚刚' });
+  refreshPostCard(id);
+  showToast('评论成功！');
+}
+
+function refreshPostCard(id) {
+  const p = state.homePosts.find(x=>x.id===id);
+  const el = document.getElementById(`post-${id}`);
+  if(el && p) el.outerHTML = renderPostCard(p);
+}
+
+function addHomeFeedPost() {
+  const newPost = HOME_POSTS_DATA[Math.floor(Math.random()*HOME_POSTS_DATA.length)];
+  const p = { ...newPost, id: Date.now(), liked:false, followed:false, commentList:[], showComments:false, time:'刚刚' };
+  state.homePosts.unshift(p);
+  const feed = document.getElementById('home-feed');
+  const div = document.createElement('div');
+  div.innerHTML = renderPostCard(p);
+  div.firstChild.style.animation = 'fadeInDown 0.4s ease';
+  feed.prepend(div.firstChild);
+}
+
+// ============================================================
+//  HOT SEARCH
+// ============================================================
+let currentHotItems = [];
+let hotUpdateCountdown = 120;
+
+function renderHotSearch() {
+  currentHotItems = shuffleHotItems();
+  displayHotItems(currentHotItems);
+  startHotCountdown();
+}
+
+function shuffleHotItems() {
+  const shuffled = [...HOT_SEARCH_POOL].sort(() => Math.random()-0.5);
+  return shuffled.slice(0, 30);
+}
+
+function displayHotItems(items) {
+  const list = document.getElementById('hot-list');
+  list.innerHTML = items.map((item, i) => {
+    const [title, badge, heat, badgeType] = item;
+    const rankClass = i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const badgeHtml = badge ? `<span class="hot-badge ${badgeType||'hot'}">${badge}</span>` : '';
+    return `
+    <div class="hot-item hot-animate" onclick="openHotDetail('${title.replace(/'/g,"\\'")}')">
+      <div class="hot-rank ${rankClass}">${i+1}</div>
+      <div class="hot-info">
+        <div class="hot-title">${title} ${badgeHtml}</div>
+        <div class="hot-heat">热度 ${formatNumber(heat)}</div>
+      </div>
+      <div style="color:#ccc;font-size:18px">›</div>
+    </div>`;
+  }).join('');
+}
+
+function startHotCountdown() {
+  hotUpdateCountdown = 120;
+  if(state.hotRefreshTimer) clearInterval(state.hotRefreshTimer);
+  state.hotRefreshTimer = setInterval(() => {
+    hotUpdateCountdown--;
+    if(hotUpdateCountdown <= 0) {
+      refreshHotSearch();
+    } else {
+      const el = document.getElementById('hot-refresh-time');
+      if(el) el.textContent = `${hotUpdateCountdown}秒后刷新`;
+    }
+  }, 1000);
+}
+
+function refreshHotSearch() {
+  hotUpdateCountdown = 120;
+  currentHotItems = shuffleHotItems();
+  displayHotItems(currentHotItems);
+  document.getElementById('hot-refresh-time').textContent = '刚刚更新';
+  showToast('热搜已更新 🔥');
+}
+
+function openHotDetail(title) {
+  document.getElementById('hot-detail-title').textContent = title;
+  const posts = HOT_DETAIL_POSTS.default;
+  let html = `<div style="background:linear-gradient(135deg,#ff6b9d,#c44dff);color:white;padding:14px 16px;font-size:16px;font-weight:700;letter-spacing:1px">
+    🔥 ${title}
+    <div style="font-size:12px;font-weight:400;opacity:0.8;margin-top:4px">${formatNumber(Math.floor(Math.random()*9000000+1000000))} 人正在讨论</div>
+  </div>`;
+
+  posts.forEach((p, i) => {
+    const shuffledComments = generateDetailComments(title);
+    html += `
+    <div class="post-card" style="margin-bottom:8px">
+      <div class="post-header">
+        <div class="user-avatar">${p.emoji}</div>
+        <div class="post-user">
+          <div class="post-username">${p.user}</div>
+          <div class="post-time">${Math.floor(Math.random()*59)+1}分钟前</div>
+        </div>
+      </div>
+      <div class="post-content">${p.content}</div>
+      <div class="post-actions">
+        <button class="action-btn" onclick="this.classList.toggle('liked');this.querySelector('.action-icon').textContent=this.classList.contains('liked')?'❤️':'🤍'">
+          <span class="action-icon">🤍</span> ${formatNumber(p.likes)}
+        </button>
+        <button class="action-btn">💬 ${formatNumber(p.replies)}</button>
+        <button class="action-btn">🔁 转发</button>
+      </div>
+      <div style="padding:0 0 8px">
+        ${shuffledComments.slice(0,4).map(c=>`
+          <div class="comment-item">
+            <span class="comment-user">${c.user}</span>
+            <span class="comment-text">${c.text}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('hot-detail-content').innerHTML = html;
+  document.getElementById('hot-detail').style.display = 'block';
+  document.getElementById('hot-detail').scrollTop = 0;
+}
+
+function generateDetailComments(topic) {
+  const commentTemplates = [
+    { user:'路人甲', text:'这事儿吧，说复杂也复杂，说简单也简单，就看你怎么看了' },
+    { user:'吃瓜不发言', text:'🍉🍉🍉' },
+    { user:'真相探寻者', text:'我觉得大家都冷静一下，等官方通报，别乱传谣言了' },
+    { user:'死忠粉护主', text:'我的爱豆永远是最好的！黑子滚！！！' },
+    { user:'脱粉回踩选手', text:'我就是那个脱粉的，当初真的被骗了，幸好跑了' },
+    { user:'平台搬运工', text:'这个帖子已经在各大平台传开了，信息量很大的', },
+    { user:'正义网友代表', text:'不管结果怎样，希望有关部门介入调查，给公众一个交代' },
+    { user:'哈哈笑不活了', text:'哈哈哈哈哈哈这瓜太甜了吧 我本来不关注的但是看了一眼就停不下来了' },
+    { user:'内娱观察者', text:'这种事在圈里太普遍了，只是这次碰巧爆出来了而已' },
+    { user:'理性分析师', text:'从时间线来看，这件事有几个疑点，我逐一给大家梳理一下' },
+    { user:'无语子本子', text:'内娱真的越来越看不下去了，劣币驱逐良币' },
+    { user:'永远的自来水', text:'真的太好哭了！不管怎样我都支持！' },
+    { user:'黑转路人路', text:'之前黑过，现在路过，这件事倒是挺让我改观的' },
+    { user:'数据组战士', text:'赶快去超话支持一下，别让有心人带节奏！' },
+    { user:'资深娱记', text:'据我业内的朋友透露，这件事其实早有预兆，只是没公开' },
+  ];
+  return commentTemplates.sort(() => Math.random()-0.5);
+}
+
+function closeHotDetail() {
+  document.getElementById('hot-detail').style.display = 'none';
+}
+
+// ============================================================
+//  GROUP CHAT
+// ============================================================
+function initGroupChat() {
+  // Generate initial messages
+  const initial = 20;
+  for(let i=0; i<initial; i++) {
+    const type = genFanType();
+    state.groupMessages.push({
+      nick: genFanNick(),
+      type,
+      text: genMessage(type, state.idolName, state.fanName, state.gender),
+      time: getTimeStr(-initial+i),
+      isIdol: false,
+    });
+  }
+  renderGroupMessages();
+
+  // Group notice
+  const noticeEl = document.createElement('div');
+  noticeEl.className = 'group-notice';
+  noticeEl.textContent = `✨ 欢迎来到【${state.idolName}${state.fanName}粉丝群】✨`;
+  document.getElementById('group-messages').prepend(noticeEl);
+}
+
+function renderGroupMessages() {
+  const container = document.getElementById('group-messages');
+  const msgs = state.groupMessages;
+  container.innerHTML = '';
+
+  msgs.forEach(m => {
+    container.appendChild(createGroupMsgEl(m));
+  });
+  scrollToBottom(container);
+}
+
+function createGroupMsgEl(m) {
+  const div = document.createElement('div');
+  div.className = `chat-msg ${m.isIdol ? 'idol-msg' : ''}`;
+
+  let avatarHtml;
+  if(m.isIdol) {
+    avatarHtml = state.avatarSrc
+      ? `<div class="chat-avatar"><img src="${state.avatarSrc}"></div>`
+      : `<div class="chat-avatar">⭐</div>`;
+  } else {
+    avatarHtml = `<div class="chat-avatar" style="background:${randomColor()}">
+      ${m.nick.charAt(0)}</div>`;
+  }
+
+  const tagClass = TAG_CLASSES[m.type] || 'tag-sweet';
+  const nameBadge = m.isIdol
+    ? `<div class="chat-name-badge"><strong style="color:var(--rally-color)">${state.idolName}</strong></div>`
+    : `<div class="chat-name-badge">${m.nick} <span class="fan-type-tag ${tagClass}">${m.type}</span></div>`;
+
+  let content = `<div class="chat-bubble">${m.text}</div>`;
+  if(m.imageSrc) {
+    content += `<div class="chat-image-bubble"><img src="${m.imageSrc}"></div>`;
+  }
+
+  div.innerHTML = `
+    ${avatarHtml}
+    <div class="chat-bubble-wrap">
+      ${nameBadge}
+      ${content}
+      <div class="chat-time">${m.time}</div>
+    </div>`;
+  return div;
+}
+
+function addGroupMessage() {
+  const type = genFanType();
+  const m = {
+    nick: genFanNick(),
+    type,
+    text: genMessage(type, state.idolName, state.fanName, state.gender),
+    time: getTimeStr(0),
+    isIdol: false,
+  };
+  state.groupMessages.push(m);
+  const container = document.getElementById('group-messages');
+  container.appendChild(createGroupMsgEl(m));
+  scrollToBottom(container);
+
+  // Badge if not on messages page
+  if(state.currentPage !== 'msg') {
+    state.msgBadgeCount++;
+    const badge = document.getElementById('msg-badge');
+    badge.style.display = 'flex';
+    badge.textContent = state.msgBadgeCount > 99 ? '99+' : state.msgBadgeCount;
+  }
+}
+
+function sendGroupMessage() {
+  const input = document.getElementById('group-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+
+  const m = { nick: state.idolName, type: 'idol', text, time: getTimeStr(0), isIdol: true };
+  state.groupMessages.push(m);
+  const container = document.getElementById('group-messages');
+  container.appendChild(createGroupMsgEl(m));
+  scrollToBottom(container);
+
+  // Fan reply after a bit
+  setTimeout(() => {
+    addGroupFanReply(text);
+  }, 2000 + Math.random()*3000);
+}
+
+function addGroupFanReply(trigger) {
+  const replyTemplates = [
+    `哇！！！${state.idolName}来了！！！！！`,
+    `啊啊啊啊啊啊看到了看到了！`,
+    `${state.idolName}！！！我在这里我在这里！！！`,
+    `爱死你了${state.idolName}！！！`,
+    `我的眼泪下来了 ${state.idolName}来了！！！！！！`,
+    `哇哦${state.idolName}好温柔啊啊啊啊`,
+    `粉了值了粉了值了！！！！！`,
+    `${state.idolName}你是我的全部！！！`,
+  ];
+  const reply = replyTemplates[Math.floor(Math.random()*replyTemplates.length)];
+  const type = genFanType();
+  const m = { nick: genFanNick(), type, text: reply, time: getTimeStr(0), isIdol: false };
+  state.groupMessages.push(m);
+  const container = document.getElementById('group-messages');
+  container.appendChild(createGroupMsgEl(m));
+  scrollToBottom(container);
+}
+
+function sendGroupImage(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const m = {
+      nick: state.idolName, type: 'idol',
+      text: '发了一张图片 📷',
+      imageSrc: e.target.result,
+      time: getTimeStr(0), isIdol: true
+    };
+    state.groupMessages.push(m);
+    const container = document.getElementById('group-messages');
+    container.appendChild(createGroupMsgEl(m));
+    scrollToBottom(container);
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function handleGroupEnter(e) {
+  if(e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendGroupMessage();
+  }
+}
+
+// ============================================================
+//  DM LIST
+// ============================================================
+const DM_FANS = [
+  { nick:'小透明哈', type:'甜唯', emoji:'💗', badge: 3 },
+  { nick:'数据组战士', type:'事业粉', emoji:'📊', badge: 1 },
+  { nick:'梦里见过你', type:'梦女', emoji:'🌙', badge: 5 },
+  { nick:'永远的自来水', type:'甜唯', emoji:'🌊', badge: 2 },
+  { nick:'你的小太阳', type:'妈妈粉', emoji:'☀️', badge: 1 },
+  { nick:'追星路上的我', type:'cpf', emoji:'💫', badge: 4 },
+  { nick:'辱追大队长', type:'辱追', emoji:'😈', badge: 2 },
+  { nick:'黑料搜集站', type:'黑粉', emoji:'🕶️', badge: 1 },
+];
+
+function initDMList() {
+  DM_FANS.forEach(fan => {
+    if(!state.dmChats[fan.nick]) {
+      const msgs = [];
+      for(let i=0;i<3;i++) {
+        msgs.push({
+          from: 'fan',
+          text: genMessage(fan.type, state.idolName, state.fanName, state.gender),
+          time: getTimeStr(-3+i),
+        });
+      }
+      state.dmChats[fan.nick] = { fan, messages: msgs };
+    }
+  });
+  renderDMList();
+  setInterval(refreshDMMessages, 25000);
+}
+
+function renderDMList() {
+  const list = document.getElementById('dm-list');
+  list.innerHTML = DM_FANS.map(fan => {
+    const chat = state.dmChats[fan.nick];
+    const lastMsg = chat ? chat.messages[chat.messages.length-1] : null;
+    const tagClass = TAG_CLASSES[fan.type] || 'tag-sweet';
+    return `
+    <div class="dm-item" onclick="openDMChat('${fan.nick}')">
+      <div class="dm-avatar" style="background:${randomColor(fan.nick)}">
+        ${fan.emoji}
+        ${fan.badge ? `<div class="dm-badge">${fan.badge}</div>` : ''}
+      </div>
+      <div class="dm-info">
+        <div class="dm-name">${fan.nick} <span class="fan-type-tag ${tagClass}">${fan.type}</span></div>
+        <div class="dm-preview">${lastMsg ? lastMsg.text.substring(0,20)+'...' : '暂无消息'}</div>
+      </div>
+      <div class="dm-time">${lastMsg ? lastMsg.time : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+function openDMChat(nick) {
+  const chat = state.dmChats[nick];
+  if(!chat) return;
+  state.currentDMFan = nick;
+  chat.fan.badge = 0;
+  renderDMList();
+
+  document.getElementById('dm-chat-title').textContent = `${nick} [${chat.fan.type}]`;
+  renderDMMessages(nick);
+  document.getElementById('dm-chat').classList.add('active');
+}
+
+function renderDMMessages(nick) {
+  const chat = state.dmChats[nick];
+  const container = document.getElementById('dm-messages');
+  container.innerHTML = '';
+  chat.messages.forEach(m => container.appendChild(createDMEl(m, chat.fan)));
+  scrollToBottom(container);
+}
+
+function createDMEl(m, fan) {
+  const div = document.createElement('div');
+  const isMe = m.from === 'idol';
+  div.className = `chat-msg ${isMe ? 'idol-msg' : ''}`;
+
+  const avatarHtml = isMe
+    ? `<div class="chat-avatar">${state.avatarSrc ? `<img src="${state.avatarSrc}">` : '⭐'}</div>`
+    : `<div class="chat-avatar" style="background:${randomColor(fan.nick)}">${fan.emoji}</div>`;
+
+  const nameHtml = isMe
+    ? `<div class="chat-name-badge"><strong style="color:var(--rally-color)">${state.idolName}(我)</strong></div>`
+    : `<div class="chat-name-badge">${fan.nick}</div>`;
+
+  div.innerHTML = `
+    ${avatarHtml}
+    <div class="chat-bubble-wrap">
+      ${nameHtml}
+      <div class="chat-bubble">${m.text}</div>
+      <div class="chat-time">${m.time}</div>
+    </div>`;
+  return div;
+}
+
+function closeDMChat() {
+  document.getElementById('dm-chat').classList.remove('active');
+  state.currentDMFan = null;
+}
+
+function sendDMMessage() {
+  const input = document.getElementById('dm-input');
+  const text = input.value.trim();
+  if(!text || !state.currentDMFan) return;
+  input.value = '';
+
+  const chat = state.dmChats[state.currentDMFan];
+  const m = { from: 'idol', text, time: getTimeStr(0) };
+  chat.messages.push(m);
+  const container = document.getElementById('dm-messages');
+  container.appendChild(createDMEl(m, chat.fan));
+  scrollToBottom(container);
+
+  // Auto reply
+  setTimeout(() => {
+    const replyType = chat.fan.type;
+    const reply = genMessage(replyType, state.idolName, state.fanName, state.gender);
+    const rm = { from: 'fan', text: reply, time: getTimeStr(0) };
+    chat.messages.push(rm);
+    const c2 = document.getElementById('dm-messages');
+    c2.appendChild(createDMEl(rm, chat.fan));
+    scrollToBottom(c2);
+  }, 1500 + Math.random()*2000);
+}
+
+function handleDMEnter(e) {
+  if(e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendDMMessage();
+  }
+}
+
+function refreshDMMessages() {
+  DM_FANS.forEach(fan => {
+    if(Math.random() > 0.5) {
+      const chat = state.dmChats[fan.nick];
+      const m = {
+        from: 'fan',
+        text: genMessage(fan.type, state.idolName, state.fanName, state.gender),
+        time: getTimeStr(0),
+      };
+      chat.messages.push(m);
+
+      if(state.currentDMFan === fan.nick) {
+        const container = document.getElementById('dm-messages');
+        container.appendChild(createDMEl(m, chat.fan));
+        scrollToBottom(container);
+      } else {
+        fan.badge = (fan.badge || 0) + 1;
+        renderDMList();
+      }
+    }
+  });
+}
+
+function refreshDMBadge() {
+  if(state.currentPage !== 'msg') {
+    state.msgBadgeCount += Math.floor(Math.random()*3);
+    if(state.msgBadgeCount > 0) {
+      const badge = document.getElementById('msg-badge');
+      badge.style.display = 'flex';
+      badge.textContent = state.msgBadgeCount > 99 ? '99+' : state.msgBadgeCount;
+    }
+  }
+}
+
+// ============================================================
+//  MOMENTS
+// ============================================================
+const SAMPLE_MOMENTS_COMMENTS = [
+  ['甜唯小可爱','爱死你了宝贝！！！😭❤️','刚刚'],
+  ['妈妈粉阿姨','好好吃饭啊宝宝！妈妈心疼你！','1分钟前'],
+  ['数据组队长','转发转发冲数据！宝贝加油！','2分钟前'],
+  ['梦女小迷妹','你是我的全部😭 爱你','3分钟前'],
+  ['辱追打call','讨厌你！！！！那么好看干嘛！！滚！（爱你）','5分钟前'],
+  ['黑粉路过','哈又出来刷存在感了','8分钟前'],
+  ['cpf小糖糖','你和xx在一起了吗！！！！我嗑到了！！！','10分钟前'],
+];
+
+function renderMoments() {
+  const feed = document.getElementById('moments-feed');
+  if(!state.moments.length) {
+    state.moments.push({
+      id: 0,
+      text: '大家好！我是你们的偶像' + state.idolName + '，以后请多关照~ 🌟',
+      images: [],
+      time: '刚刚',
+      likes: Math.floor(Math.random()*5000)+1000,
+      reposts: Math.floor(Math.random()*2000)+500,
+      liked: false,
+      showAllComments: false,
+      showSelfComment: false,
+      selfCommentDraft: '',
+      comments: generateMomentComments(8),
+    });
+    state.postCount = 1;
+    updateHeaderUI();
+  }
+  feed.innerHTML = state.moments.map(m => renderMomentCard(m)).join('');
+}
+
+function generateMomentComments(count) {
+  const result = [];
+  for(let i=0; i<count; i++) {
+    const type = genFanType();
+    const nick = genFanNick();
+    const c = {
+      id: Date.now() + i + Math.floor(Math.random()*9999),
+      user: nick,
+      type,
+      text: genMessage(type, state.idolName, state.fanName, state.gender),
+      time: `${Math.floor(Math.random()*59)+1}分钟前`,
+      replies: [],
+      showReply: false,
+      isIdol: false,
+    };
+    // fan-vs-fan reply (多种组合)
+    const replyChance = Math.random();
+    if(replyChance > 0.5) {
+      const replyType = genFanType();
+      c.replies.push({
+        id: Date.now() + i + 10000,
+        user: genFanNick(),
+        type: replyType,
+        replyTo: nick,
+        text: genFanReply(replyType, type, nick, state.idolName),
+        time: `${Math.floor(Math.random()*20)+1}分钟前`,
+        isIdol: false,
+      });
+      // 有时候再加一条争吵
+      if(replyChance > 0.75) {
+        const rt2 = genFanType();
+        c.replies.push({
+          id: Date.now() + i + 20000,
+          user: genFanNick(),
+          type: rt2,
+          replyTo: c.replies[0].user,
+          text: genFanReply(rt2, replyType, c.replies[0].user, state.idolName),
+          time: `${Math.floor(Math.random()*10)+1}分钟前`,
+          isIdol: false,
+        });
+      }
+    }
+    result.push(c);
+  }
+  return result;
+}
+
+function genFanReply(myType, targetType, targetNick, idolName) {
+  const cp = CP_NAMES[Math.floor(Math.random()*CP_NAMES.length)];
+  const fights = {
+    '黑粉': [
+      `@${targetNick} 哈哈你真的被骗了吧，可怜`,
+      `@${targetNick} 脑子呢？粉这种人`,
+      `@${targetNick} 粉一个这样的真可怜`,
+      `@${targetNick} 洗脑粉说话了`,
+      `@${targetNick} 哈哈哈哈一群疯子`,
+    ],
+    '毒唯': [
+      `@${targetNick} cp粉滚开！${idolName}不需要你们！`,
+      `@${targetNick} 你嗑什么cp啊，恶心死了`,
+      `@${targetNick} 别来拉踩我爱豆！`,
+      `@${targetNick} 毒唯护主！外来的都给我走！`,
+      `@${targetNick} 搞cp的最烦了 滚`,
+    ],
+    '甜唯': [
+      `@${targetNick} 大家都是${idolName}的粉丝 为什么要互相攻击呢`,
+      `@${targetNick} 爱豆们都是朋友嗒！不要吵架~`,
+      `@${targetNick} 我们要和平共处呀~`,
+      `@${targetNick} 粉圈和谐多好啊 不要内战`,
+      `@${targetNick} 爱豆看到我们吵架会伤心的！`,
+    ],
+    'cpf': [
+      `@${targetNick} cp是真实的！不许嘴cp！`,
+      `@${targetNick} 你懂什么 ${idolName}和${cp}就是天生一对！`,
+      `@${targetNick} cp粉才是真爱！爸妈永远在！`,
+      `@${targetNick} 我的嗑粮你别踩！！`,
+    ],
+    '事业粉': [
+      `@${targetNick} 别在这里浪费时间了 去做数据`,
+      `@${targetNick} 粉圈太乱了 大家还是专注事业吧`,
+      `@${targetNick} 互掐有意思吗 不如去刷流媒体`,
+      `@${targetNick} 不如把这个精力放在给爱豆做数据上`,
+    ],
+    '梦女': [
+      `@${targetNick} ${idolName}是我的！你们别争了`,
+      `@${targetNick} 不管怎样${idolName}在我心里永远第一`,
+    ],
+    '妈妈粉': [
+      `@${targetNick} 孩子们不要吵架！妈妈心疼！`,
+      `@${targetNick} 都是${idolName}的粉丝 要团结！`,
+    ],
+    '辱追': [
+      `@${targetNick} 讨厌你也讨厌${idolName}！！（都是我最爱的人）`,
+      `@${targetNick} 滚开滚开（但是我也不走）`,
+    ],
+  };
+  const list = fights[myType] || [`@${targetNick} 同意！`, `@${targetNick} 说得对！`, `@${targetNick} 支持！`];
+  return list[Math.floor(Math.random()*list.length)];
+}
+
+function renderMomentCard(m) {
+  const imgGrid = m.images && m.images.length > 0 ? `
+    <div class="moment-images grid-${Math.min(m.images.length,3)}">
+      ${m.images.slice(0,3).map(src=>`<img src="${src}" onclick="previewImage('${src}')">`).join('')}
+    </div>` : '';
+
+  const displayComments = m.showAllComments ? m.comments : m.comments.slice(0, 5);
+
+  const commentsHtml = displayComments.map(c => {
+    const tagClass = c.isIdol ? '' : (TAG_CLASSES[c.type] || 'tag-sweet');
+    const nameColor = c.isIdol ? 'var(--rally-color)' : 'var(--rally-color)';
+    const typeTag = c.isIdol ? `<span style="font-size:10px;background:linear-gradient(135deg,var(--rally-color),#c44dff);color:white;padding:1px 6px;border-radius:8px;margin-right:4px">爱豆</span>` : `<span class="fan-type-tag ${tagClass}" style="margin-right:5px">${c.type}</span>`;
+
+    const repliesHtml = c.replies.map(r => {
+      const rTagClass = r.isIdol ? '' : (TAG_CLASSES[r.type] || 'tag-sweet');
+      const rTypeTag = r.isIdol
+        ? `<span style="font-size:10px;background:linear-gradient(135deg,var(--rally-color),#c44dff);color:white;padding:1px 6px;border-radius:8px;margin-right:4px">爱豆</span>`
+        : `<span class="fan-type-tag ${rTagClass}" style="margin-right:3px;font-size:9px">${r.type}</span>`;
+      return `
+        <div class="mc-reply">
+          ${rTypeTag}<strong style="color:#555">${r.user}</strong>
+          <span class="mc-reply-target"> 回复 @${r.replyTo}：</span>
+          <span style="color:#444">${r.text}</span>
+          <span style="color:#ddd;font-size:10px"> ${r.time}</span>
+        </div>`;
+    }).join('');
+
+    return `
+    <div class="mc-item" id="mc-${m.id}-${c.id}">
+      ${typeTag}<strong style="color:${nameColor}">${c.user}</strong>
+      <span style="color:#333"> ${c.text}</span>
+      <span style="color:#ccc;font-size:11px"> ${c.time}</span>
+      ${repliesHtml}
+      ${c.showReply ? `
+        <div class="reply-input-row">
+          <input class="reply-input" id="reply-input-${m.id}-${c.id}" placeholder="回复 ${c.user}...">
+          <button class="reply-send" onclick="sendMomentReply(${m.id},${c.id})">回复</button>
+          <button style="color:#aaa;font-size:12px;background:none;border:none;cursor:pointer" onclick="toggleReplyInput(${m.id},${c.id})">取消</button>
+        </div>` : `
+        <button style="color:#bbb;font-size:11px;background:none;border:none;cursor:pointer;margin-top:3px;padding:2px 0" onclick="toggleReplyInput(${m.id},${c.id})">💬 回复</button>`}
+    </div>`;
+  }).join('');
+
+  const showMoreBtn = !m.showAllComments && m.comments.length > 5
+    ? `<div style="text-align:center;font-size:13px;color:var(--rally-color);padding:8px;cursor:pointer;border-top:1px solid #f5f5f5" onclick="expandComments(${m.id})">
+        查看全部 ${m.comments.length} 条评论 ›
+       </div>` : '';
+
+  // Self-comment input area
+  const selfCommentHtml = `
+    <div style="display:flex;gap:8px;align-items:center;padding:10px 0 4px;border-top:1px solid #f5f5f5;margin-top:8px">
+      <div style="width:30px;height:30px;border-radius:50%;background:var(--rally-color);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;overflow:hidden">
+        ${state.avatarSrc ? `<img src="${state.avatarSrc}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : '⭐'}
+      </div>
+      <input style="flex:1;border:1px solid #eee;border-radius:20px;padding:7px 13px;font-size:13px;font-family:inherit;outline:none;background:#f8f8f8;color:#333"
+        id="self-comment-${m.id}" placeholder="以爱豆身份留言评论...">
+      <button style="background:var(--rally-color);color:white;border:none;border-radius:16px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;white-space:nowrap"
+        onclick="sendSelfComment(${m.id})">发送</button>
+    </div>`;
+
+  return `
+  <div class="moment-post" id="moment-${m.id}">
+    <div class="moment-post-header">
+      <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--rally-color),#c44dff);display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;flex-shrink:0">
+        ${state.avatarSrc ? `<img src="${state.avatarSrc}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : '⭐'}
+      </div>
+      <div class="post-user" style="flex:1;margin-left:10px">
+        <div class="post-username" style="color:var(--rally-color)">${state.idolName}</div>
+        <div class="post-time">${m.time}</div>
+      </div>
+    </div>
+    <div style="font-size:15px;line-height:1.7;color:#1a1a1a;margin-bottom:4px">${m.text}</div>
+    ${imgGrid}
+    <div class="moment-stats">
+      <button class="moment-stat ${m.liked?'liked':''}" onclick="toggleMomentLike(${m.id})">
+        ${m.liked?'❤️':'🤍'} ${formatNumber(m.likes + (m.liked?1:0))}
+      </button>
+      <button class="moment-stat">🔁 ${formatNumber(m.reposts)}</button>
+      <button class="moment-stat">💬 ${m.comments.length}</button>
+    </div>
+    ${selfCommentHtml}
+    <div class="moment-comments" style="margin-top:6px">${commentsHtml}</div>
+    ${showMoreBtn}
+  </div>`;
+}
+
+function sendSelfComment(momentId) {
+  const m = state.moments.find(x=>x.id===momentId);
+  const input = document.getElementById(`self-comment-${momentId}`);
+  if(!m || !input || !input.value.trim()) return;
+  const newC = {
+    id: Date.now() + Math.floor(Math.random()*9999),
+    user: state.idolName + '（本人）',
+    type: 'idol',
+    text: input.value.trim(),
+    time: '刚刚',
+    replies: [],
+    showReply: false,
+    isIdol: true,
+  };
+  m.comments.unshift(newC);
+  input.value = '';
+  refreshMomentCard(momentId);
+  showToast('留言成功！✨');
+
+  // 粉丝随机快速回复爱豆留言
+  setTimeout(() => {
+    const replyTemplates = [
+      `${state.idolName}来了！！！！！！啊啊啊啊！`,
+      `看到本人留言了！！！！！泪目！！！`,
+      `${state.idolName}！！！！我爱你！！！！！！`,
+      `哇哦！！本人！！！！激动到颤抖！！`,
+      `${state.idolName}留言了！！！！！！全体起立！！！`,
+    ];
+    const rType = genFanType();
+    const replyC = {
+      id: Date.now() + Math.floor(Math.random()*9999),
+      user: genFanNick(),
+      type: rType,
+      text: replyTemplates[Math.floor(Math.random()*replyTemplates.length)],
+      time: '刚刚',
+      replies: [],
+      showReply: false,
+      isIdol: false,
+    };
+    m.comments.unshift(replyC);
+    refreshMomentCard(momentId);
+  }, 1500 + Math.random()*2000);
+}
+
+function toggleMomentLike(id) {
+  const m = state.moments.find(x=>x.id===id);
+  if(m) { m.liked = !m.liked; refreshMomentCard(id); }
+}
+
+function toggleReplyInput(momentId, commentId) {
+  const m = state.moments.find(x=>x.id===momentId);
+  if(!m) return;
+  // close all others first
+  m.comments.forEach(c => { if(c.id !== commentId) c.showReply = false; });
+  const c = m.comments.find(x=>x.id===commentId);
+  if(!c) return;
+  c.showReply = !c.showReply;
+  refreshMomentCard(momentId);
+  // focus input after render
+  if(c.showReply) {
+    setTimeout(() => {
+      const inp = document.getElementById(`reply-input-${momentId}-${commentId}`);
+      if(inp) inp.focus();
+    }, 100);
+  }
+}
+
+function sendMomentReply(momentId, commentId) {
+  const m = state.moments.find(x=>x.id===momentId);
+  const c = m && m.comments.find(x=>x.id===commentId);
+  const input = document.getElementById(`reply-input-${momentId}-${commentId}`);
+  if(!c || !input || !input.value.trim()) return;
+  c.replies.push({
+    id: Date.now(),
+    user: state.idolName + '（本人）',
+    type: 'idol',
+    replyTo: c.user,
+    text: input.value.trim(),
+    time: '刚刚',
+    isIdol: true,
+  });
+  c.showReply = false;
+  refreshMomentCard(momentId);
+  showToast('回复成功！✨');
+
+  // 被回复粉丝疯狂回应
+  setTimeout(() => {
+    const excitedReplies = [
+      `啊啊啊啊啊！被${state.idolName}回复了！！！！我要晕过去！！！！`,
+      `${state.idolName}回复我了！！！！！！！！！截图截图！！！`,
+      `我今天可以死了！${state.idolName}看到我了！！！！！！`,
+      `哇啊啊啊啊啊啊被本人回复了！！！！！全世界我最幸运！！！`,
+    ];
+    c.replies.push({
+      id: Date.now() + 1,
+      user: c.user,
+      type: c.type,
+      replyTo: state.idolName + '（本人）',
+      text: excitedReplies[Math.floor(Math.random()*excitedReplies.length)],
+      time: '刚刚',
+      isIdol: false,
+    });
+    refreshMomentCard(momentId);
+  }, 2000 + Math.random()*2000);
+}
+
+function expandComments(id) {
+  const m = state.moments.find(x=>x.id===id);
+  if(m) { m.showAllComments = true; refreshMomentCard(id); }
+}
+
+function refreshMomentCard(id) {
+  const m = state.moments.find(x=>x.id===id);
+  const el = document.getElementById(`moment-${id}`);
+  if(el && m) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = renderMomentCard(m);
+    const newEl = tmp.firstElementChild;
+    if(newEl) el.replaceWith(newEl);
+  }
+}
+
+function addMomentReaction() {
+  if(!state.moments.length) return;
+  // update all moments, higher chance for newer ones
+  state.moments.forEach((m, idx) => {
+    const weight = Math.max(0.1, 1 - idx * 0.2);
+    if(Math.random() < weight) {
+      m.likes += Math.floor(Math.random() * 40 + 5);
+      m.reposts += Math.floor(Math.random() * 8 + 1);
+
+      if(Math.random() > 0.35) {
+        const type = genFanType();
+        const newC = {
+          id: Date.now() + idx * 100 + Math.floor(Math.random()*9999),
+          user: genFanNick(),
+          type,
+          text: genMessage(type, state.idolName, state.fanName, state.gender),
+          time: '刚刚',
+          replies: [],
+          showReply: false,
+          isIdol: false,
+        };
+        // fan-vs-fan reply sometimes
+        if(Math.random() > 0.55) {
+          const rt = genFanType();
+          newC.replies.push({
+            id: Date.now() + idx * 200,
+            user: genFanNick(),
+            type: rt,
+            replyTo: newC.user,
+            text: genFanReply(rt, type, newC.user, state.idolName),
+            time: '刚刚',
+            isIdol: false,
+          });
+        }
+        m.comments.unshift(newC);
+      }
+      refreshMomentCard(m.id);
+    }
+  });
+}
+
+let composeImages = [];
+
+function handleMomentImages(input) {
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      composeImages.push(e.target.result);
+      renderComposeImages();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function renderComposeImages() {
+  const el = document.getElementById('compose-images');
+  el.innerHTML = composeImages.map((src,i) => `
+    <div class="compose-img-wrap">
+      <img src="${src}" class="compose-img-thumb">
+      <div class="compose-img-del" onclick="removeComposeImage(${i})">✕</div>
+    </div>`).join('');
+}
+
+function removeComposeImage(i) {
+  composeImages.splice(i,1);
+  renderComposeImages();
+}
+
+function insertEmoji() {
+  const emojis = ['😊','❤️','🌟','✨','💫','🎉','🥺','😭','🤣','😍','🥰','💕'];
+  const e = emojis[Math.floor(Math.random()*emojis.length)];
+  const ta = document.getElementById('compose-text');
+  ta.value += e;
+  ta.focus();
+}
+
+function publishMoment() {
+  const text = document.getElementById('compose-text').value.trim();
+  if(!text && !composeImages.length) { showToast('请输入内容或选择图片！'); return; }
+
+  const m = {
+    id: Date.now(),
+    text: text || '📷',
+    images: [...composeImages],
+    time: '刚刚',
+    likes: Math.floor(Math.random()*500)+100,
+    reposts: Math.floor(Math.random()*200)+50,
+    liked: false,
+    showAllComments: false,
+    showSelfComment: false,
+    selfCommentDraft: '',
+    comments: generateMomentComments(6),
+  };
+  state.moments.unshift(m);
+  state.postCount++;
+  composeImages = [];
+  document.getElementById('compose-text').value = '';
+  document.getElementById('compose-images').innerHTML = '';
+  updateHeaderUI();
+
+  // ✅ FIX: use wrapper div and firstElementChild (skips text nodes)
+  const feed = document.getElementById('moments-feed');
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = renderMomentCard(m);
+  const newCard = wrapper.firstElementChild;
+  if(newCard) {
+    newCard.style.animation = 'fadeInDown 0.4s ease';
+    feed.prepend(newCard);
+  }
+  showToast('动态发布成功！✨');
+
+  // stagger fan reactions to new post
+  [2000, 5000, 10000, 18000].forEach((delay, i) => {
+    setTimeout(() => {
+      m.likes += Math.floor(Math.random()*200 + 50);
+      m.reposts += Math.floor(Math.random()*80 + 20);
+      const type = genFanType();
+      m.comments.unshift({
+        id: Date.now() + i * 1000,
+        user: genFanNick(),
+        type,
+        text: genMessage(type, state.idolName, state.fanName, state.gender),
+        time: '刚刚',
+        replies: [],
+        showReply: false,
+        isIdol: false,
+      });
+      refreshMomentCard(m.id);
+    }, delay);
+  });
+}
+
+// ============================================================
+//  FAN COUNT
+// ============================================================
+function updateFanCount() {
+  const onlineMinutes = (Date.now() - state.onlineSince) / 60000;
+  const growth = Math.floor(Math.random()*50 + onlineMinutes * 2);
+  state.fanCount += growth;
+  updateHeaderUI();
+}
+
+// ============================================================
+//  SETTINGS
+// ============================================================
+function openSettings() {
+  const modal = document.getElementById('settings-modal');
+  modal.classList.add('active');
+  document.getElementById('settings-name').value = state.idolName;
+  document.getElementById('settings-fanname').value = state.fanName;
+
+  // Settings avatar
+  const prev = document.getElementById('settings-avatar-preview');
+  const emojiEl = document.getElementById('settings-avatar-emoji');
+  if(state.avatarSrc) {
+    prev.innerHTML = `<img src="${state.avatarSrc}" style="width:100%;height:100%;object-fit:cover;border-radius:50%"><div class="cam-overlay">更换</div>`;
+  } else {
+    emojiEl.textContent = '⭐';
+  }
+
+  // Color grid
+  const grid = document.getElementById('settings-color-grid');
+  grid.innerHTML = '';
+  RALLY_COLORS.forEach(c => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot' + (c.hex===state.rallyColor?' selected':'');
+    dot.style.background = c.hex;
+    dot.onclick = () => {
+      document.querySelectorAll('#settings-color-grid .color-dot').forEach(d=>d.classList.remove('selected'));
+      dot.classList.add('selected');
+      state.rallyColor = c.hex;
+    };
+    grid.appendChild(dot);
+  });
+}
+
+function closeSettings() {
+  document.getElementById('settings-modal').classList.remove('active');
+}
+
+function handleSettingsAvatar(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    state.avatarSrc = e.target.result;
+    const prev = document.getElementById('settings-avatar-preview');
+    prev.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%"><div class="cam-overlay">更换</div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveSettings() {
+  const name = document.getElementById('settings-name').value.trim();
+  const fanName = document.getElementById('settings-fanname').value.trim();
+  if(name) state.idolName = name;
+  if(fanName) state.fanName = fanName;
+  applyThemeColor(state.rallyColor);
+  updateHeaderUI();
+  closeSettings();
+  showToast('设置已保存！✨');
+  setTimeout(() => renderMoments(), 100);
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function scrollToBottom(el) {
+  setTimeout(() => { el.scrollTop = el.scrollHeight; }, 50);
+}
+
+function getTimeStr(minutesAgo = 0) {
+  const now = new Date();
+  if(minutesAgo === 0) return '刚刚';
+  if(Math.abs(minutesAgo) < 60) return `${Math.abs(minutesAgo)}分钟前`;
+  return `${Math.abs(Math.floor(minutesAgo/60))}小时前`;
+}
+
+function randomColor(seed) {
+  const colors = ['#ff6b9d','#ff9a56','#f5c518','#27ae60','#1d8cf8','#9b59b6','#e74c3c','#16a085'];
+  if(seed) {
+    let hash = 0;
+    for(let c of seed) hash = ((hash<<5)-hash)+c.charCodeAt(0);
+    return colors[Math.abs(hash)%colors.length];
+  }
+  return colors[Math.floor(Math.random()*colors.length)];
+}
+
+function previewImage(src) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:9999;display:flex;align-items:center;justify-content:center';
+  overlay.innerHTML = `<img src="${src}" style="max-width:100%;max-height:100%;object-fit:contain">`;
+  overlay.onclick = () => document.body.removeChild(overlay);
+  document.body.appendChild(overlay);
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+initSetup();
+</script>
+</body>
+</html>
